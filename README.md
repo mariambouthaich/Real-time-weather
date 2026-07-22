@@ -1,90 +1,103 @@
-# Real-Time Weather Data Pipeline using Airflow, dbt and Docker
+# Morocco Real-Time Weather Analytics
 
-## Overview
+An end-to-end, one-command data engineering demo. It collects live weather data
+from Open-Meteo, stores it in PostgreSQL, transforms it with dbt, orchestrates
+updates with Airflow, and serves a ready-to-use Apache Superset dashboard.
 
-An end-to-end data engineering pipeline that extracts weather data from the Weatherstack API, loads it into PostgreSQL, transforms it using dbt, and serves analytics-ready data for reporting.
+No API key, account, or credit card is required.
 
-The pipeline is orchestrated using Apache Airflow and fully containerized with Docker.
+## What you get
 
----
+- Real weather data for Casablanca, Rabat, Marrakech, Tangier, and Agadir
+- The latest 24 hours loaded automatically on first startup
+- Automatic updates every 5 minutes with Apache Airflow
+- dbt staging and mart models
+- A preconfigured Superset database, datasets, charts, and dashboard
+- Six ready-to-present visualizations:
+  - current average temperature
+  - current average wind speed
+  - 24-hour temperature trend by city
+  - temperature comparison by city
+  - weather-condition distribution
+  - latest detailed observations
 
-## Tech Stack
+## Architecture
 
-* Python
-* PostgreSQL
-* Apache Airflow
-* dbt
-* Docker & Docker Compose
-* Apache Superset
-
----
-
-## Pipeline Architecture
-
-This diagram illustrates the pipeline architecture.
-<img src="images/Project Architecture.PNG"/>
-
----
-
-## Pipeline Flow
-
-* Extract weather data from API using Python
-* Load raw data into PostgreSQL
-* Transform data using dbt (staging and mart layers)
-* Orchestrate workflows using Airflow DAGs
-* Visualize insights in Superset
-
----
-
-## Project Structure
-
-```
-.
-├── scripts/
-│   ├── api_request.py
-│   └── insert_records.py
-│
-├── airflow/
-│   └── dags/
-│       └── orchestrator.py
-│
-├── dbt/
-│   └── my_project/
-│       └── models/
-│           ├── source/
-│           ├── staging/
-│           │   └── stg_weather_data.sql
-│           └── mart/
-│               ├── daily_average.sql
-│               └── weather_report.sql
+```text
+Open-Meteo API → Airflow → PostgreSQL → dbt → Superset
 ```
 
----
+![Project architecture](images/Project%20Architecture.PNG)
 
-## Outputs
+## Quick start
 
-* Weather report
-* Daily average metrics
-* Real-time dashboard
-
----
-
-## How to Run
+Requirements: Docker Desktop with Docker Compose.
 
 ```bash
 git clone https://github.com/omaarelsherif/Real-Time-Weather-Data-Pipeline-using-Airflow-dbt-Docker.git
 cd Real-Time-Weather-Data-Pipeline-using-Airflow-dbt-Docker
-docker-compose up -d
+docker compose up -d
 ```
 
-Access:
+The first startup can take a few minutes while Docker downloads the images,
+loads recent weather data, runs dbt, initializes Superset, and imports the
+dashboard.
 
-* Airflow: http://localhost:8000
-* Superset: http://localhost:8088
+Check that initialization finished:
 
----
+```bash
+docker compose ps -a
+```
 
-## Notes
+Expected one-shot service statuses:
 
-* Add your Weatherstack API key before running
-* Ensure Docker is installed
+```text
+weather-init    Exited (0)
+dbt             Exited (0)
+superset-init   Exited (0)
+```
+
+Open the ready-made dashboard:
+
+**http://localhost:8088/superset/dashboard/morocco-live-weather/**
+
+Superset credentials:
+
+```text
+username: admin
+password: admin
+```
+
+Airflow is available at **http://localhost:8000**. The DAG is named
+`weather-api-dbt-orchestrator` and runs every five minutes.
+
+## Useful commands
+
+Follow initialization logs:
+
+```bash
+docker compose logs -f weather-init dbt superset-init
+```
+
+Stop the project:
+
+```bash
+docker compose down
+```
+
+## Data models
+
+- `dev.raw_weather_data`: raw Open-Meteo observations
+- `dev.stg_weather_data`: cleaned and deduplicated observations
+- `dev.weather_report`: dashboard-ready detailed data
+- `dev.daily_average`: daily averages by city
+
+## Stack
+
+- Apache Airflow 3.0
+- Apache Superset 3.0
+- dbt-postgres 1.9
+- PostgreSQL 14
+- Redis 7
+- Docker Compose
+- Open-Meteo API

@@ -66,6 +66,10 @@ echo_step "3" "Starting" "Setting up roles and perms"
 superset init
 echo_step "3" "Complete" "Setting up roles and perms"
 
+# Import the ready-to-use demo dashboard, datasets, charts and database connection.
+python /app/docker/import_dashboard.py
+python /app/docker/sync_dashboard.py
+
 if [ "$SUPERSET_LOAD_EXAMPLES" = "yes" ]; then
     # Load some data to play with
     echo_step "4" "Starting" "Loading examples"

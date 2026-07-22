@@ -15,7 +15,7 @@ de_dup AS
 (
     SELECT 
         *,
-        ROW_NUMBER() OVER (PARTITION BY time ORDER BY inserted_at) AS rn
+        ROW_NUMBER() OVER (PARTITION BY city, time ORDER BY inserted_at) AS rn
     FROM 
         source
 )

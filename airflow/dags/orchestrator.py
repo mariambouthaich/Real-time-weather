@@ -1,3 +1,4 @@
+import os
 import sys
 from airflow import DAG
 from airflow.operators.python import PythonOperator
@@ -6,6 +7,9 @@ from airflow.providers.docker.operators.docker import DockerOperator
 from docker.types import Mount
 sys.path.append('/opt/airflow/scripts')
 from insert_records import main
+
+HOST_PROJECT_DIR = os.environ["HOST_PROJECT_DIR"]
+DOCKER_NETWORK = os.environ["DOCKER_NETWORK"]
 
 default_args = {
     'description': "A DAG to orchestrate data pipeline",
@@ -16,7 +20,7 @@ default_args = {
 dag = DAG(
     dag_id="weather-api-dbt-orchestrator",
     default_args=default_args,
-    schedule=timedelta(minutes=1)
+    schedule=timedelta(minutes=5)
 )
 
 with dag:
@@ -31,15 +35,15 @@ with dag:
     working_dir='/usr/app',
     mounts=[
             Mount(
-                source='D:/Career/Data Engineering/Projects/weather-data-project/dbt/my_project', 
+                source=f'{HOST_PROJECT_DIR}/dbt/my_project',
                 target='/usr/app', 
                 type='bind'),
             Mount(
-                source='D:/Career/Data Engineering/Projects/weather-data-project/dbt/profiles.yml', 
+                source=f'{HOST_PROJECT_DIR}/dbt/profiles.yml',
                 target='/root/.dbt/profiles.yml', 
                 type='bind'),
     ],
-    network_mode='weather-data-project_my-network',
+    network_mode=DOCKER_NETWORK,
     docker_url='unix://var/run/docker.sock',
     auto_remove='success'
     )
