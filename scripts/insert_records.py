@@ -1,3 +1,4 @@
+import logging
 import os
 from urllib.parse import urlencode
 
@@ -43,6 +44,11 @@ LOCATIONS = (
     ("Tangier", 35.7595, -5.8340),
     ("Agadir", 30.4278, -9.5981),
 )
+
+def describe_weather(code):
+    """Retourne la description lisible d'un code météo WMO."""
+    return WEATHER_DESCRIPTIONS.get(code, f"WMO code {code}")
+
 
 # Function to connect to the PostgreSQL database
 def connect_to_db():
@@ -108,7 +114,7 @@ def insert_record(conn, data, city):
             """, (
                 city,
                 weather["temperature_2m"],
-                WEATHER_DESCRIPTIONS.get(weather_code, f"WMO code {weather_code}"),
+                describe_weather(weather_code),
                 weather["wind_speed_10m"],
                 weather["time"],
                 str(utc_offset_hours),
@@ -148,4 +154,5 @@ def main():
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     main()

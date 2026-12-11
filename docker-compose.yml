@@ -37,7 +37,7 @@ services:
             AIRFLOW__WEBSERVER__EXPOSE_CONFIG: True
             AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: False
             HOST_PROJECT_DIR: ${PWD}
-            DOCKER_NETWORK: ${COMPOSE_PROJECT_NAME:-real-time-weather-data-pipeline-using-airflow-dbt-docker}_my-network
+            DOCKER_NETWORK: weather-network
         volumes:
             - ./airflow/dags:/opt/airflow/dags
             - ./scripts:/opt/airflow/scripts
@@ -142,6 +142,7 @@ services:
 
 networks:
     my-network:
+        name: weather-network
         driver: bridge
 
 volumes:

@@ -9,7 +9,7 @@ sources:
           - name: id
           - name: city
           - name: temperature
-          - name: weather_descriptions
+          - name: weather_description
           - name: wind_speed
           - name: time
           - name: inserted_at

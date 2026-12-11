@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_weather_data
+    description: Observations nettoyées et dédupliquées (une ligne par ville et par heure).
+    columns:
+      - name: id
+        tests: [unique, not_null]
+      - name: city
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Casablanca', 'Rabat', 'Marrakech', 'Tangier', 'Agadir']
+      - name: temperature
+        tests: [not_null]
+      - name: wind_speed
+        tests: [not_null]
+
+  - name: weather_report
+    description: Observations détaillées prêtes pour le dashboard Superset.
+    columns:
+      - name: id
+        tests: [unique, not_null]
+
+  - name: daily_average
+    description: Moyennes journalières de température et de vent par ville.
+    columns:
+      - name: city
+        tests: [not_null]
+      - name: date
+        tests: [not_null]
+
+  - name: city_summary
+    description: Min / max / moyenne de température et dernière observation par ville.
+    columns:
+      - name: city
+        tests: [unique, not_null]
+
+  - name: weather_alerts
+    description: Observations dépassant les seuils de vent ou de température.

@@ -1,10 +1,11 @@
 """Load recent real weather history so the demo dashboard is useful immediately."""
 
+import logging
 from datetime import datetime
 from urllib.parse import urlencode
 
 from api_request import fetch_data
-from insert_records import LOCATIONS, WEATHER_DESCRIPTIONS, connect_to_db, create_table
+from insert_records import LOCATIONS, connect_to_db, create_table, describe_weather
 
 
 def seed_location(conn, city, latitude, longitude):
@@ -33,7 +34,7 @@ def seed_location(conn, city, latitude, longitude):
             rows.append((
                 city,
                 temperature,
-                WEATHER_DESCRIPTIONS.get(code, f"WMO code {code}"),
+                describe_weather(code),
                 wind_speed,
                 timestamp,
                 utc_offset,
@@ -63,4 +64,5 @@ def main():
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     main()

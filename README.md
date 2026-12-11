@@ -34,8 +34,8 @@ Open-Meteo API → Airflow → PostgreSQL → dbt → Superset
 Requirements: Docker Desktop with Docker Compose.
 
 ```bash
-git clone https://github.com/omaarelsherif/Real-Time-Weather-Data-Pipeline-using-Airflow-dbt-Docker.git
-cd Real-Time-Weather-Data-Pipeline-using-Airflow-dbt-Docker
+git clone https://github.com/mariambouthaich/Real-time-weather.git
+cd Real-time-weather
 docker compose up -d
 ```
 
@@ -91,6 +91,8 @@ docker compose down
 - `dev.stg_weather_data`: cleaned and deduplicated observations
 - `dev.weather_report`: dashboard-ready detailed data
 - `dev.daily_average`: daily averages by city
+- `dev.city_summary`: min / max / average temperature and latest observation per city
+- `dev.weather_alerts`: observations above wind or temperature thresholds (configurable with dbt `--vars`: `wind_alert_kmh`, `heat_alert_c`, `cold_alert_c`)
 
 ## Stack
 
@@ -101,3 +103,32 @@ docker compose down
 - Redis 7
 - Docker Compose
 - Open-Meteo API
+
+## Tests
+
+```bash
+pip install -r requirements.txt
+pytest
+```
+
+dbt data-quality tests (unique, not null, accepted values) are defined in
+`dbt/my_project/models/schema.yml` and run with `dbt test`.
+
+## Changes in this fork (Mariam Bouthaich)
+
+- Fixed the Airflow → Docker network name, which depended on the folder name and
+  broke the dbt task when the repository was cloned under another name
+  (the network is now fixed to `weather-network`)
+- Added API retries with exponential backoff and logging instead of `print`
+- Added new dbt models `city_summary` and `weather_alerts`
+- Added dbt schema tests and fixed a column typo in `sources.yml`
+- Added unit tests (`pytest`) and a GitHub Actions CI workflow
+- Removed generated files (`__pycache__`, dbt logs) from version control
+
+## Credits
+
+This project is a fork of
+[omaarelsherif/Real-Time-Weather-Data-Pipeline-using-Airflow-dbt-Docker](https://github.com/omaarelsherif/Real-Time-Weather-Data-Pipeline-using-Airflow-dbt-Docker)
+by Omar Elsherif, adapted into a Morocco weather dashboard by OUHADDA Oualid.
+The original authors' commit history is kept. Modifications listed above are by
+Mariam Bouthaich.
