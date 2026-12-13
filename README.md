@@ -1,7 +1,7 @@
 # Morocco Real-Time Weather Analytics
 
-An end-to-end, one-command data engineering demo. It collects live weather data
-from Open-Meteo, stores it in PostgreSQL, transforms it with dbt, orchestrates
+An end-to-end, one-command data engineering demo. It collects live weather data from Open-Meteo
+, stores it in PostgreSQL, transforms it with dbt, orchestrates
 updates with Airflow, and serves a ready-to-use Apache Superset dashboard.
 
 No API key, account, or credit card is required.
@@ -117,7 +117,7 @@ dbt data-quality tests (unique, not null, accepted values) are defined in
 ## Changes in this fork (Mariam Bouthaich)
 
 - Fixed the Airflow → Docker network name, which depended on the folder name and
-  broke the dbt task when the repository was cloned under another name
+  broke the dbt task 
   (the network is now fixed to `weather-network`)
 - Added API retries with exponential backoff and logging instead of `print`
 - Added new dbt models `city_summary` and `weather_alerts`
